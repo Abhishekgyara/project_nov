@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+
+    tools {
+        maven 'MAVEN_HOME'   // Make sure this name matches Jenkins global tool config
+    }
+
+    stages {
+
+        stage('Git Repo & Clean') {
+            steps {
+                echo "Cloning repository..."
+
+                bat '''
+                rmdir /s /q webapp 2>nul || echo Directory not found
+                git clone https://github.com/Abhishekgyara/SE_WEEK8_JENKINS_WEBAPP.git webapp
+                '''
+            }
+        }
+
+        stage('Install') {
+            steps {
+                bat 'mvn install -f webapp/pom.xml'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test -f webapp/pom.xml'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                bat 'mvn package -f webapp/pom.xml'
+            }
+        }
+    }
+}
